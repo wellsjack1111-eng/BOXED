@@ -499,6 +499,13 @@ h1 {
   border-bottom:1px solid #eff0ec;
 }
 
+.item-main {display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.item-status {display:flex;align-items:center;gap:8px;flex-shrink:0;font-size:10px;font-weight:800;color:#697567;cursor:pointer;white-space:nowrap}
+.item-status input {width:19px;height:19px;accent-color:var(--green);cursor:pointer}
+.item-status.missing {color:#a45b50}
+.item-row.is-missing .item-name {color:#9a625a}
+.item-progress {color:var(--muted);font-size:11px;margin:-3px 0 10px}
+
 .item-name {
   font-size:13px;
   font-weight:600;
@@ -1492,21 +1499,58 @@ function renderItems() {
     return;
   }
 
-  container.innerHTML = boxItems.map(item => `
-    <div class="item-row">
-      <div>
-        <div class="item-name">${escapeHTML(item.name)}</div>
-        ${item.public_description
-          ? `<div class="item-description">${escapeHTML(item.public_description)}</div>`
-          : ""}
-      </div>
+  const inBoxCount = boxItems.filter(item => item.is_in_box !== false).length;
 
-      <button class="remove-button"
-        onclick="removeItem('${item.id}')">
-        Remove
-      </button>
-    </div>
-  `).join("");
+  container.innerHTML = `
+    <div class="item-progress">${inBoxCount} of ${boxItems.length} items currently in this box</div>
+    ${boxItems.map(item => {
+      const isInBox = item.is_in_box !== false;
+      return `
+        <div class="item-row ${isInBox ? "" : "is-missing"}">
+          <div class="item-main">
+            <div style="min-width:0">
+              <div class="item-name">${escapeHTML(item.name)}</div>
+              ${item.public_description
+                ? `<div class="item-description">${escapeHTML(item.public_description)}</div>`
+                : ""}
+            </div>
+          </div>
+
+          <label class="item-status ${isInBox ? "" : "missing"}">
+            <input type="checkbox" ${isInBox ? "checked" : ""}
+              aria-label="${isInBox ? "Mark" : "Mark"} ${escapeHTML(item.name)} ${isInBox ? "as not in the box" : "as in the box"}"
+              onchange="setItemInBox('${item.id}', this.checked)">
+            ${isInBox ? "IN BOX" : "NOT IN BOX"}
+          </label>
+
+          <button class="remove-button" onclick="removeItem('${item.id}')">Remove</button>
+        </div>
+      `;
+    }).join("")}
+  `;
+}
+
+async function setItemInBox(id, isInBox) {
+  const item = items.find(entry => entry.id === id);
+  if (!item) return;
+
+  const previousValue = item.is_in_box !== false;
+  item.is_in_box = isInBox;
+  renderItems();
+
+  const {error} = await db
+    .from("boxed_items")
+    .update({is_in_box:isInBox})
+    .eq("id",id);
+
+  if (error) {
+    item.is_in_box = previousValue;
+    renderItems();
+    alert("Could not update item status: " + error.message);
+    return;
+  }
+
+  toast(isInBox ? "Marked as in the box." : "Marked as not in the box.");
 }
 
 async function addItem() {
@@ -1527,7 +1571,8 @@ async function addItem() {
       box_id:activeBox.id,
       owner_id:sessionData.session.user.id,
       name,
-      is_public:true
+      is_public:true,
+      is_in_box:true
     });
 
   if (error) {
