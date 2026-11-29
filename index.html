@@ -306,6 +306,51 @@ h1 {
   box-shadow:0 0 0 3px rgba(83,117,91,.09);
 }
 
+.location-overview {
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:17px 18px;
+  margin:0 0 17px;
+}
+
+.location-overview-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:12px;
+}
+
+.location-overview-title {
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1px;
+  color:#626b60;
+}
+
+.location-filters {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+.location-chip {
+  border:1px solid var(--border);
+  background:#f8f9f6;
+  color:#626b60;
+  border-radius:30px;
+  padding:8px 12px;
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+  transition:.18s;
+}
+
+.location-chip:hover {border-color:#a9b9a8;background:#f1f5ef}
+.location-chip.active {background:var(--green);border-color:var(--green);color:white}
+.location-chip span {opacity:.72;margin-left:5px}
+
 .boxes {
   display:grid;
   grid-template-columns:repeat(auto-fill,minmax(225px,1fr));
@@ -927,6 +972,14 @@ h1 {
       </div>
     </div>
 
+    <div class="location-overview">
+      <div class="location-overview-top">
+        <div class="location-overview-title">BROWSE BY LOCATION</div>
+        <div class="subtitle" id="locationSummary" style="margin:0">Your storage, sorted by place.</div>
+      </div>
+      <div class="location-filters" id="locationFilters"></div>
+    </div>
+
     <div class="boxes" id="boxes"></div>
 
     <!-- BOX DETAIL -->
@@ -945,6 +998,7 @@ h1 {
 
       <div class="detail-actions">
         <button class="primary" onclick="showQR()">▦ Create QR label</button>
+        <button class="secondary" onclick="editBoxLocation()">⌖ Edit location</button>
         <button class="secondary danger" onclick="deleteBox()">Delete box</button>
       </div>
 
@@ -1032,6 +1086,7 @@ let boxes = [];
 let items = [];
 let activeBox = null;
 let currentSession = null;
+let activeLocationFilter = "";
 
 /* =====================================
    HELPERS
@@ -1174,29 +1229,78 @@ function updateStats() {
    DASHBOARD
 ===================================== */
 
+function renderLocationFilters() {
+  const container = $("locationFilters");
+  if (!container) return;
+
+  const locationMap = new Map();
+  boxes.forEach(box => {
+    const label = (box.location || "").trim() || "Location not set";
+    const key = label.toLowerCase();
+    if (!locationMap.has(key)) locationMap.set(key, {label, count:0});
+    locationMap.get(key).count++;
+  });
+
+  const locations = [...locationMap.values()].sort((a,b) =>
+    a.label.localeCompare(b.label)
+  );
+
+  $("locationSummary").textContent = boxes.length
+    ? `${locations.length} ${locations.length === 1 ? "location" : "locations"} · ${boxes.length} ${boxes.length === 1 ? "box" : "boxes"}`
+    : "Your storage, sorted by place.";
+
+  container.innerHTML = `
+    <button class="location-chip ${activeLocationFilter === "" ? "active" : ""}"
+      type="button" data-location-filter="">All locations <span>${boxes.length}</span></button>
+    ${locations.map(location => `
+      <button class="location-chip ${activeLocationFilter.toLowerCase() === location.label.toLowerCase() ? "active" : ""}"
+        type="button" data-location-filter="${escapeHTML(location.label)}">
+        ${escapeHTML(location.label)} <span>${location.count}</span>
+      </button>
+    `).join("")}
+  `;
+}
+
+$("locationFilters").addEventListener("click", event => {
+  const button = event.target.closest("[data-location-filter]");
+  if (!button) return;
+  activeLocationFilter = button.dataset.locationFilter || "";
+  renderBoxes();
+});
+
+function setLocationFilter(location) {
+  activeLocationFilter = location || "";
+  renderBoxes();
+}
+
 function renderBoxes() {
   const search = $("search").value.toLowerCase().trim();
+  renderLocationFilters();
 
   const filtered = boxes.filter(box => {
     const boxItems = items.filter(item => item.box_id === box.id);
-
-    return !search ||
+    const matchesLocation = !activeLocationFilter ||
+      ((box.location || "").trim().toLowerCase() === activeLocationFilter.toLowerCase());
+    const matchesSearch = !search ||
       (box.name || "").toLowerCase().includes(search) ||
       (box.location || "").toLowerCase().includes(search) ||
       boxItems.some(item =>
         (item.name || "").toLowerCase().includes(search)
       );
+
+    return matchesLocation && matchesSearch;
   });
 
   const container = $("boxes");
 
   if (!filtered.length) {
+    const hasFilter = Boolean(search || activeLocationFilter);
     container.innerHTML = `
       <div class="empty">
         <div class="empty-icon">▣</div>
-        <strong>${search ? "Nothing found." : "Your storage starts here."}</strong>
-        ${search
-          ? "Try another search."
+        <strong>${hasFilter ? "No boxes found." : "Your storage starts here."}</strong>
+        ${hasFilter
+          ? "Try another search or choose All locations."
           : "Create your first box and start organizing."}
       </div>
     `;
@@ -1233,6 +1337,7 @@ function renderBoxes() {
 
 function focusDashboard() {
   $("search").value = "";
+  activeLocationFilter = "";
   renderBoxes();
   closeDetail();
   window.scrollTo({top:0,behavior:"smooth"});
@@ -1330,6 +1435,38 @@ function closeDetail() {
   $("detail").classList.remove("show");
   $("qrPreview").classList.remove("show");
   activeBox = null;
+}
+
+async function editBoxLocation() {
+  if (!activeBox) return;
+
+  const currentLocation = activeBox.location || "";
+  const nextLocation = prompt(
+    `Where is “${activeBox.name}” stored?`,
+    currentLocation
+  );
+
+  if (nextLocation === null) return;
+  const location = nextLocation.trim();
+
+  const {error} = await db
+    .from("boxed_boxes")
+    .update({location})
+    .eq("id",activeBox.id);
+
+  if (error) {
+    alert("Could not update location: " + error.message);
+    return;
+  }
+
+  activeBox.location = location;
+  const boxIndex = boxes.findIndex(box => box.id === activeBox.id);
+  if (boxIndex !== -1) boxes[boxIndex].location = location;
+
+  $("detailLocation").textContent = location || "Location not set";
+  $("printLocation").textContent = location;
+  renderBoxes();
+  toast(location ? "Location updated." : "Location cleared.");
 }
 
 /* =====================================
