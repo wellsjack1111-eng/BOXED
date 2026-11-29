@@ -1,0 +1,1741 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BOXED — Your Stuff. Always Found.</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg:#f6f6f3;
+  --surface:#ffffff;
+  --surface-soft:#f0f1ec;
+  --text:#20241f;
+  --muted:#858b80;
+  --green:#365d45;
+  --green-dark:#294936;
+  --green-light:#e9f0e9;
+  --border:#e7e9e2;
+  --shadow:0 12px 35px rgba(28,39,29,.055);
+  --radius:18px;
+}
+
+* {box-sizing:border-box;margin:0;padding:0}
+
+body {
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+}
+
+button,input {font:inherit}
+button {cursor:pointer}
+button:focus-visible,input:focus-visible {
+  outline:3px solid #a8c5ad;
+  outline-offset:2px;
+}
+
+.layout {min-height:100vh;display:flex}
+
+/* SIDEBAR */
+
+.sidebar {
+  width:255px;
+  background:#fff;
+  border-right:1px solid var(--border);
+  padding:30px 21px;
+  display:flex;
+  flex-direction:column;
+  flex-shrink:0;
+}
+
+.logo {
+  font-family:'Manrope',sans-serif;
+  font-size:31px;
+  font-weight:800;
+  letter-spacing:-2px;
+}
+
+.logo span {color:var(--green)}
+
+.tagline {
+  color:var(--muted);
+  font-size:9px;
+  letter-spacing:1.7px;
+  font-weight:700;
+  margin-top:4px;
+}
+
+.sidebar-label {
+  color:#a0a59c;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.5px;
+  margin:45px 0 12px 11px;
+}
+
+.nav-item {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:13px 14px;
+  border-radius:11px;
+  color:#626a60;
+  font-size:13px;
+  font-weight:600;
+  margin-bottom:4px;
+  cursor:pointer;
+  transition:.18s;
+}
+
+.nav-item:hover {background:#f5f6f2}
+.nav-item.active {
+  color:var(--green);
+  background:var(--green-light);
+}
+
+.nav-icon {
+  width:19px;
+  text-align:center;
+  font-size:17px;
+}
+
+.sidebar-bottom {
+  margin-top:auto;
+  padding:17px 12px;
+  background:#f7f8f5;
+  border-radius:13px;
+}
+
+.sidebar-bottom strong {
+  display:block;
+  font-size:12px;
+  margin-bottom:5px;
+}
+
+.sidebar-bottom p {
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.5;
+}
+
+/* MAIN */
+
+main {
+  flex:1;
+  width:100%;
+  max-width:1500px;
+  padding:42px 48px;
+  margin:0 auto;
+  min-width:0;
+}
+
+.topbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+  margin-bottom:36px;
+}
+
+.eyebrow {
+  color:var(--green);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.7px;
+  margin-bottom:9px;
+}
+
+h1,h2,h3 {
+  font-family:'Manrope','DM Sans',sans-serif;
+}
+
+h1 {
+  font-size:32px;
+  letter-spacing:-1.5px;
+  line-height:1.2;
+}
+
+.subtitle {
+  color:var(--muted);
+  font-size:13px;
+  margin-top:7px;
+  line-height:1.6;
+}
+
+.primary {
+  background:var(--green);
+  color:white;
+  border:0;
+  border-radius:11px;
+  padding:13px 19px;
+  font-size:13px;
+  font-weight:700;
+  transition:.2s;
+}
+
+.primary:hover {
+  background:var(--green-dark);
+  transform:translateY(-1px);
+}
+
+.secondary {
+  background:white;
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:11px 15px;
+  font-size:12px;
+  font-weight:700;
+  transition:.2s;
+}
+
+.secondary:hover {background:#f7f8f5}
+
+.danger {
+  color:#a34545;
+  border-color:#f0dddd;
+}
+
+.full {width:100%}
+
+/* STATS */
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+  margin-bottom:38px;
+}
+
+.stat-card {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:22px 23px;
+  box-shadow:0 3px 12px rgba(30,40,30,.02);
+}
+
+.stat-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:18px;
+}
+
+.stat-label {
+  color:var(--muted);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.2px;
+}
+
+.stat-icon {
+  width:35px;
+  height:35px;
+  border-radius:10px;
+  display:grid;
+  place-items:center;
+  background:var(--green-light);
+  color:var(--green);
+  font-size:16px;
+}
+
+.stat-number {
+  font-family:'Manrope',sans-serif;
+  font-size:32px;
+  font-weight:800;
+  letter-spacing:-1px;
+}
+
+.stat-note {
+  font-size:11px;
+  color:var(--muted);
+  margin-top:4px;
+}
+
+/* BOX SECTION */
+
+.section-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  margin-bottom:17px;
+}
+
+.section-heading h2 {
+  font-size:19px;
+  letter-spacing:-.6px;
+}
+
+.search-wrap {
+  position:relative;
+  width:280px;
+}
+
+.search-icon {
+  position:absolute;
+  left:13px;
+  top:11px;
+  color:#92988e;
+}
+
+.search {
+  width:100%;
+  background:white;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:11px 13px 11px 37px;
+  outline:none;
+  font-size:12px;
+}
+
+.search:focus,.field:focus {
+  border-color:#8da894;
+  box-shadow:0 0 0 3px rgba(83,117,91,.09);
+}
+
+.location-overview {
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:17px 18px;
+  margin:0 0 17px;
+}
+
+.location-overview-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:12px;
+}
+
+.location-overview-title {
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1px;
+  color:#626b60;
+}
+
+.location-filters {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+.location-chip {
+  border:1px solid var(--border);
+  background:#f8f9f6;
+  color:#626b60;
+  border-radius:30px;
+  padding:8px 12px;
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+  transition:.18s;
+}
+
+.location-chip:hover {border-color:#a9b9a8;background:#f1f5ef}
+.location-chip.active {background:var(--green);border-color:var(--green);color:white}
+.location-chip span {opacity:.72;margin-left:5px}
+
+.boxes {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(225px,1fr));
+  gap:16px;
+}
+
+.box-card {
+  position:relative;
+  background:white;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:21px;
+  cursor:pointer;
+  transition:.22s;
+  min-height:180px;
+}
+
+.box-card:hover {
+  transform:translateY(-3px);
+  box-shadow:var(--shadow);
+  border-color:#d6ddd4;
+}
+
+.box-card-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:23px;
+}
+
+.box-icon {
+  width:46px;
+  height:46px;
+  display:grid;
+  place-items:center;
+  border-radius:13px;
+  background:#edf2eb;
+  font-size:22px;
+}
+
+.box-arrow {
+  color:#a3a99f;
+  font-size:19px;
+}
+
+.box-name {
+  font-size:15px;
+  font-weight:800;
+  letter-spacing:-.3px;
+  overflow-wrap:anywhere;
+}
+
+.box-meta {
+  color:var(--muted);
+  font-size:11px;
+  margin-top:7px;
+}
+
+.box-count {
+  display:inline-block;
+  margin-top:13px;
+  background:#f3f5f1;
+  color:#697567;
+  border-radius:20px;
+  padding:5px 9px;
+  font-size:10px;
+  font-weight:700;
+}
+
+.empty {
+  background:white;
+  border:1px dashed #d3d9cf;
+  border-radius:var(--radius);
+  padding:55px 20px;
+  text-align:center;
+  color:var(--muted);
+  grid-column:1/-1;
+}
+
+.empty-icon {
+  font-size:30px;
+  margin-bottom:13px;
+}
+
+.empty strong {
+  display:block;
+  color:var(--text);
+  font-size:15px;
+  margin-bottom:7px;
+}
+
+/* BOX DETAIL */
+
+.detail {
+  display:none;
+  margin-top:28px;
+  background:white;
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:27px;
+  box-shadow:var(--shadow);
+}
+
+.detail.show {display:block}
+
+.detail-heading {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:15px;
+  padding-bottom:22px;
+  border-bottom:1px solid var(--border);
+}
+
+.detail-heading h2 {
+  font-size:25px;
+  letter-spacing:-1px;
+  overflow-wrap:anywhere;
+}
+
+.detail-location {
+  color:var(--muted);
+  font-size:12px;
+  margin-top:6px;
+}
+
+.detail-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  margin:20px 0 25px;
+}
+
+.item-section-title {
+  font-size:14px;
+  font-weight:800;
+  margin-bottom:10px;
+}
+
+.item-row {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding:14px 0;
+  border-bottom:1px solid #eff0ec;
+}
+
+.item-name {
+  font-size:13px;
+  font-weight:600;
+  overflow-wrap:anywhere;
+}
+
+.item-description {
+  font-size:11px;
+  color:var(--muted);
+  margin-top:4px;
+}
+
+.remove-button {
+  background:#fff6f5;
+  border:1px solid #f3e4e1;
+  color:#a65d56;
+  border-radius:8px;
+  padding:7px 10px;
+  font-size:10px;
+  font-weight:700;
+  flex-shrink:0;
+}
+
+.add-section {
+  background:#f8f9f6;
+  padding:19px;
+  border-radius:13px;
+  margin-top:24px;
+}
+
+.add-section h3 {
+  font-size:13px;
+  margin-bottom:12px;
+}
+
+.add-row {
+  display:flex;
+  gap:9px;
+}
+
+.field {
+  width:100%;
+  background:white;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:12px 13px;
+  font-size:12px;
+  outline:none;
+  margin:7px 0 15px;
+}
+
+.add-row .field {margin:0}
+
+/* QR LABEL */
+
+.qr-preview {
+  display:none;
+  margin-top:25px;
+  padding:20px;
+  background:#f7f8f5;
+  border:1px solid var(--border);
+  border-radius:14px;
+}
+
+.qr-preview.show {display:block}
+
+.qr-preview-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:15px;
+}
+
+.qr-preview h3 {font-size:14px}
+
+#printArea {
+  display:none;
+  width:360px;
+  min-height:480px;
+  margin:20px auto;
+  padding:25px;
+  background:white;
+  border:1px solid #e5e5e5;
+  border-radius:14px;
+  text-align:center;
+  color:#20231f;
+}
+
+.print-logo {
+  font-family:'Manrope',sans-serif;
+  font-size:28px;
+  font-weight:800;
+  letter-spacing:-2px;
+}
+
+.print-tagline {
+  font-size:9px;
+  letter-spacing:2px;
+  color:#858980;
+  margin-top:4px;
+}
+
+.print-divider {
+  border:0;
+  border-top:1px solid #e8e9e4;
+  margin:20px 0;
+}
+
+.print-box-name {
+  font-size:24px;
+  font-weight:800;
+  overflow-wrap:anywhere;
+  margin:15px 0 7px;
+}
+
+.print-location {
+  color:#858980;
+  font-size:13px;
+}
+
+#printCode {
+  display:flex;
+  justify-content:center;
+  margin:23px auto;
+}
+
+#printCode img,#printCode canvas {
+  max-width:230px;
+  height:auto;
+}
+
+.print-instruction {
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:1px;
+}
+
+.print-footer {
+  color:#858980;
+  font-size:10px;
+  margin-top:20px;
+}
+
+/* MODAL */
+
+.modal {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(17,25,18,.45);
+  backdrop-filter:blur(5px);
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  z-index:20;
+}
+
+.modal.show {display:flex}
+
+.modal-content {
+  background:white;
+  padding:29px;
+  border-radius:20px;
+  width:100%;
+  max-width:440px;
+  box-shadow:0 25px 80px rgba(0,0,0,.15);
+  animation:pop .18s ease-out;
+}
+
+@keyframes pop {
+  from {opacity:0;transform:translateY(8px) scale(.98)}
+  to {opacity:1;transform:translateY(0) scale(1)}
+}
+
+.modal-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:24px;
+}
+
+.modal-header h2 {
+  font-size:21px;
+  letter-spacing:-.7px;
+}
+
+.close {
+  border:0;
+  background:#f2f3ef;
+  width:31px;
+  height:31px;
+  border-radius:9px;
+  font-size:19px;
+  color:#697166;
+}
+
+.modal label {
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1px;
+  color:#626b60;
+}
+
+/* PUBLIC QR PAGE */
+
+#publicPage {
+  display:none;
+  min-height:100vh;
+  padding:35px 20px;
+  background:var(--bg);
+}
+
+.public-shell {
+  max-width:570px;
+  margin:0 auto;
+}
+
+.public-card {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:30px;
+  margin-top:30px;
+  box-shadow:var(--shadow);
+}
+
+.public-topline {
+  color:var(--green);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.5px;
+  margin-bottom:12px;
+}
+
+.public-card h1 {
+  font-size:27px;
+  overflow-wrap:anywhere;
+}
+
+.public-location {
+  color:var(--muted);
+  font-size:12px;
+  margin-top:8px;
+}
+
+.public-item {
+  padding:16px 0;
+  border-bottom:1px solid var(--border);
+}
+
+.public-item strong {
+  font-size:13px;
+}
+
+.public-item p {
+  color:var(--muted);
+  font-size:11px;
+  margin-top:5px;
+}
+
+.public-footer {
+  color:var(--muted);
+  font-size:10px;
+  text-align:center;
+  margin-top:23px;
+}
+
+/* NOTIFICATIONS */
+
+.toast {
+  position:fixed;
+  bottom:25px;
+  right:25px;
+  background:#253d2d;
+  color:white;
+  padding:13px 18px;
+  border-radius:11px;
+  font-size:12px;
+  font-weight:600;
+  box-shadow:0 8px 25px #0002;
+  z-index:50;
+  opacity:0;
+  transform:translateY(10px);
+  pointer-events:none;
+  transition:.2s;
+}
+
+.toast.show {
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* RESPONSIVE */
+
+@media(max-width:850px) {
+  .sidebar {width:205px}
+  main {padding:30px 25px}
+}
+
+@media(max-width:650px) {
+  .layout {display:block}
+  .sidebar {display:none}
+  main {padding:25px 17px}
+  .topbar {align-items:flex-start}
+  h1 {font-size:27px}
+  .stats {gap:9px}
+  .stat-card {padding:15px}
+  .stat-number {font-size:25px}
+  .stat-label {font-size:9px}
+  .stat-icon {width:29px;height:29px}
+  .section-heading {align-items:flex-start;flex-direction:column}
+  .search-wrap {width:100%}
+  .boxes {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .box-card {padding:15px;min-height:165px}
+  .box-name {font-size:13px}
+  .box-meta {font-size:10px}
+  .detail {padding:18px}
+  .detail-heading {flex-direction:column}
+  .add-row {flex-direction:column}
+  .primary {padding:12px 14px}
+}
+
+@media(max-width:390px) {
+  .stats {grid-template-columns:1fr}
+  .boxes {grid-template-columns:1fr}
+}
+
+/* PRINT */
+
+@media print {
+  @page {size:4in 6in;margin:0}
+
+  html,body {
+    background:white!important;
+    margin:0!important;
+    padding:0!important;
+    width:4in!important;
+    height:6in!important;
+  }
+
+  body * {visibility:hidden!important}
+
+  #printArea,#printArea * {visibility:visible!important}
+
+  #printArea {
+    display:block!important;
+    position:absolute!important;
+    left:0!important;
+    top:0!important;
+    width:4in!important;
+    height:6in!important;
+    min-height:6in!important;
+    margin:0!important;
+    padding:.3in!important;
+    border:0!important;
+    border-radius:0!important;
+    overflow:hidden!important;
+  }
+
+  #printCode img,#printCode canvas {
+    width:2.15in!important;
+    height:2.15in!important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- PUBLIC QR DESTINATION -->
+
+<div id="publicPage">
+  <div class="public-shell">
+    <div class="logo">BOXED<span>.</span></div>
+    <div class="tagline">YOUR STUFF. ALWAYS FOUND.</div>
+
+    <div class="public-card">
+      <div class="public-topline">STORAGE BOX INVENTORY</div>
+      <h1 id="publicName">Loading box...</h1>
+      <p class="public-location" id="publicLocation"></p>
+      <div id="publicItems" style="margin-top:25px"></div>
+    </div>
+
+    <div class="public-footer">ORGANIZED WITH BOXED.</div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+
+<div class="layout" id="app" style="display:none">
+
+  <aside class="sidebar">
+    <div>
+      <div class="logo">BOXED<span>.</span></div>
+      <div class="tagline">YOUR STUFF. ALWAYS FOUND.</div>
+    </div>
+
+    <div class="sidebar-label">WORKSPACE</div>
+
+    <div class="nav-item active" onclick="focusDashboard()">
+      <span class="nav-icon">▦</span> Dashboard
+    </div>
+
+    <div class="nav-item" onclick="focusSearch()">
+      <span class="nav-icon">⌕</span> Find an item
+    </div>
+
+    <div class="nav-item" onclick="openModal()">
+      <span class="nav-icon">＋</span> Create a box
+    </div>
+
+    <div class="sidebar-bottom">
+      <strong>Your stuff. Always found.</strong>
+      <p>Keep track of everything you store, one box at a time.</p>
+    </div>
+  </aside>
+
+  <main>
+
+    <div class="topbar">
+      <div>
+        <div class="eyebrow">YOUR WORKSPACE</div>
+        <h1 id="greeting">Welcome to BOXED.</h1>
+        <p class="subtitle">Everything you store, organized in one place.</p>
+      </div>
+
+      <button class="primary" onclick="openModal()">＋ New box</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-label">TOTAL BOXES</div>
+          <div class="stat-icon">▣</div>
+        </div>
+        <div class="stat-number" id="boxCount">0</div>
+        <div class="stat-note">Storage spaces created</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-label">TOTAL ITEMS</div>
+          <div class="stat-icon">◇</div>
+        </div>
+        <div class="stat-number" id="itemCount">0</div>
+        <div class="stat-note">Things you've stored</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-top">
+          <div class="stat-label">QR LABELS</div>
+          <div class="stat-icon">▦</div>
+        </div>
+        <div class="stat-number" id="qrCount">0</div>
+        <div class="stat-note">Boxes with QR identities</div>
+      </div>
+    </div>
+
+    <div class="section-heading">
+      <div>
+        <h2>Your storage boxes</h2>
+        <p class="subtitle">Select a box to see what's inside.</p>
+      </div>
+
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input class="search" id="search"
+          placeholder="Search boxes and items..."
+          oninput="renderBoxes()">
+      </div>
+    </div>
+
+    <div class="location-overview">
+      <div class="location-overview-top">
+        <div class="location-overview-title">BROWSE BY LOCATION</div>
+        <div class="subtitle" id="locationSummary" style="margin:0">Your storage, sorted by place.</div>
+      </div>
+      <div class="location-filters" id="locationFilters"></div>
+    </div>
+
+    <div class="boxes" id="boxes"></div>
+
+    <!-- BOX DETAIL -->
+
+    <div class="detail" id="detail">
+
+      <div class="detail-heading">
+        <div>
+          <div class="eyebrow">STORAGE BOX</div>
+          <h2 id="detailTitle">Box contents</h2>
+          <p class="detail-location" id="detailLocation"></p>
+        </div>
+
+        <button class="secondary" onclick="closeDetail()">Close</button>
+      </div>
+
+      <div class="detail-actions">
+        <button class="primary" onclick="showQR()">▦ Create QR label</button>
+        <button class="secondary" onclick="editBoxLocation()">⌖ Edit location</button>
+        <button class="secondary danger" onclick="deleteBox()">Delete box</button>
+      </div>
+
+      <div class="item-section-title">What's inside</div>
+      <div id="items"></div>
+
+      <div class="add-section">
+        <h3>＋ Add something to this box</h3>
+        <div class="add-row">
+          <input class="field" id="newItem"
+            placeholder="What are you storing?"
+            onkeydown="if(event.key==='Enter')addItem()">
+          <button class="primary" onclick="addItem()">Add item</button>
+        </div>
+      </div>
+
+      <!-- QR PREVIEW -->
+
+      <div class="qr-preview" id="qrPreview">
+        <div class="qr-preview-top">
+          <h3>Your box's QR label</h3>
+          <button class="secondary" onclick="hideQR()">Close</button>
+        </div>
+
+        <div id="printArea">
+          <div class="print-logo">BOXED.</div>
+          <div class="print-tagline">YOUR STUFF. ALWAYS FOUND.</div>
+          <hr class="print-divider">
+          <div class="print-box-name" id="printBoxName">Storage Box</div>
+          <div class="print-location" id="printLocation"></div>
+          <div id="printCode"></div>
+          <div class="print-instruction">SCAN TO SEE WHAT'S INSIDE</div>
+          <div class="print-footer">ORGANIZED WITH BOXED</div>
+        </div>
+
+        <div style="display:flex;justify-content:center;gap:9px;flex-wrap:wrap">
+          <button class="primary" onclick="printLabel()">Print 4 × 6 label</button>
+          <button class="secondary" onclick="copyQRLink()">Copy QR link</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- CREATE BOX MODAL -->
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Create a box</h2>
+      <button class="close" onclick="closeModal()">×</button>
+    </div>
+
+    <label>BOX NAME</label>
+    <input class="field" id="boxName"
+      placeholder="e.g. Christmas Decorations">
+
+    <label>LOCATION</label>
+    <input class="field" id="boxLocation"
+      placeholder="e.g. Garage, Attic, Closet">
+
+    <button class="primary full" id="createButton" onclick="createBox()">
+      Create box →
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================
+   BOXED CONFIGURATION
+===================================== */
+
+const SUPABASE_URL = "https://coygcaoanudtsjtnstel.supabase.co";
+const SUPABASE_KEY = "sb_publishable_tFsFnSEGGihQR7rNbX32lA_bdLHJ6J5";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let boxes = [];
+let items = [];
+let activeBox = null;
+let currentSession = null;
+let activeLocationFilter = "";
+
+/* =====================================
+   HELPERS
+===================================== */
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[c]);
+}
+
+function toast(message) {
+  const el = $("toast");
+  el.textContent = message;
+  el.classList.add("show");
+
+  clearTimeout(window.toastTimeout);
+  window.toastTimeout = setTimeout(() => {
+    el.classList.remove("show");
+  }, 2600);
+}
+
+function setLoading(button, loading, text) {
+  button.disabled = loading;
+  button.textContent = loading ? "Please wait..." : text;
+}
+
+/* =====================================
+   STARTUP / ANONYMOUS ACCESS
+===================================== */
+
+async function start() {
+  try {
+    const params = new URLSearchParams(location.search);
+    const publicToken = params.get("box");
+
+    // Public QR page does not need an owner session.
+    if (publicToken) {
+      await showPublicBox(publicToken);
+      return;
+    }
+
+    const {data,error} = await db.auth.getSession();
+
+    if (error) throw error;
+
+    currentSession = data.session;
+
+    if (!currentSession) {
+      const result = await db.auth.signInAnonymously();
+
+      if (result.error) throw result.error;
+
+      currentSession = result.data.session;
+    }
+
+    if (!currentSession) {
+      throw new Error("Could not start your private browser session.");
+    }
+
+    $("app").style.display = "flex";
+    setGreeting();
+
+    await loadBoxes();
+
+  } catch (error) {
+    console.error(error);
+
+    document.body.innerHTML = `
+      <div style="max-width:600px;margin:100px auto;padding:25px;font-family:Arial">
+        <h1>BOXED couldn't connect.</h1>
+        <p style="color:#777;margin-top:15px">${escapeHTML(error.message)}</p>
+        <p style="margin-top:15px;color:#777">
+          Check your Supabase settings and make sure Anonymous Sign-Ins are enabled.
+        </p>
+      </div>
+    `;
+  }
+}
+
+function setGreeting() {
+  const hour = new Date().getHours();
+
+  let greeting = "Good evening.";
+
+  if (hour < 12) greeting = "Good morning.";
+  else if (hour < 18) greeting = "Good afternoon.";
+
+  $("greeting").textContent = greeting;
+}
+
+/* =====================================
+   LOAD DATABASE
+===================================== */
+
+async function loadBoxes() {
+  const {data,error} = await db
+    .from("boxed_boxes")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if (error) {
+    alert("Could not load boxes: " + error.message);
+    return;
+  }
+
+  boxes = data || [];
+
+  await loadAllItems();
+  renderBoxes();
+}
+
+async function loadAllItems() {
+  const {data,error} = await db
+    .from("boxed_items")
+    .select("*");
+
+  if (error) {
+    alert("Could not load items: " + error.message);
+    return;
+  }
+
+  items = data || [];
+  updateStats();
+}
+
+function updateStats() {
+  $("boxCount").textContent = boxes.length;
+  $("itemCount").textContent = items.length;
+  $("qrCount").textContent = boxes.filter(b => b.share_token).length;
+}
+
+/* =====================================
+   DASHBOARD
+===================================== */
+
+function renderLocationFilters() {
+  const container = $("locationFilters");
+  if (!container) return;
+
+  const locationMap = new Map();
+  boxes.forEach(box => {
+    const label = (box.location || "").trim() || "Location not set";
+    const key = label.toLowerCase();
+    if (!locationMap.has(key)) locationMap.set(key, {label, count:0});
+    locationMap.get(key).count++;
+  });
+
+  const locations = [...locationMap.values()].sort((a,b) =>
+    a.label.localeCompare(b.label)
+  );
+
+  $("locationSummary").textContent = boxes.length
+    ? `${locations.length} ${locations.length === 1 ? "location" : "locations"} · ${boxes.length} ${boxes.length === 1 ? "box" : "boxes"}`
+    : "Your storage, sorted by place.";
+
+  container.innerHTML = `
+    <button class="location-chip ${activeLocationFilter === "" ? "active" : ""}"
+      type="button" data-location-filter="">All locations <span>${boxes.length}</span></button>
+    ${locations.map(location => `
+      <button class="location-chip ${activeLocationFilter.toLowerCase() === location.label.toLowerCase() ? "active" : ""}"
+        type="button" data-location-filter="${escapeHTML(location.label)}">
+        ${escapeHTML(location.label)} <span>${location.count}</span>
+      </button>
+    `).join("")}
+  `;
+}
+
+$("locationFilters").addEventListener("click", event => {
+  const button = event.target.closest("[data-location-filter]");
+  if (!button) return;
+  activeLocationFilter = button.dataset.locationFilter || "";
+  renderBoxes();
+});
+
+function setLocationFilter(location) {
+  activeLocationFilter = location || "";
+  renderBoxes();
+}
+
+function renderBoxes() {
+  const search = $("search").value.toLowerCase().trim();
+  renderLocationFilters();
+
+  const filtered = boxes.filter(box => {
+    const boxItems = items.filter(item => item.box_id === box.id);
+    const matchesLocation = !activeLocationFilter ||
+      ((box.location || "").trim().toLowerCase() === activeLocationFilter.toLowerCase());
+    const matchesSearch = !search ||
+      (box.name || "").toLowerCase().includes(search) ||
+      (box.location || "").toLowerCase().includes(search) ||
+      boxItems.some(item =>
+        (item.name || "").toLowerCase().includes(search)
+      );
+
+    return matchesLocation && matchesSearch;
+  });
+
+  const container = $("boxes");
+
+  if (!filtered.length) {
+    const hasFilter = Boolean(search || activeLocationFilter);
+    container.innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">▣</div>
+        <strong>${hasFilter ? "No boxes found." : "Your storage starts here."}</strong>
+        ${hasFilter
+          ? "Try another search or choose All locations."
+          : "Create your first box and start organizing."}
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = filtered.map(box => {
+    const count = items.filter(item => item.box_id === box.id).length;
+
+    return `
+      <div class="box-card" onclick="openBox('${box.id}')">
+        <div class="box-card-top">
+          <div class="box-icon">📦</div>
+          <div class="box-arrow">↗</div>
+        </div>
+
+        <div class="box-name">${escapeHTML(box.name)}</div>
+
+        <div class="box-meta">
+          ${escapeHTML(box.location || "Location not set")}
+        </div>
+
+        <span class="box-count">
+          ${count} ${count === 1 ? "ITEM" : "ITEMS"}
+        </span>
+      </div>
+    `;
+  }).join("");
+}
+
+/* =====================================
+   NAVIGATION
+===================================== */
+
+function focusDashboard() {
+  $("search").value = "";
+  activeLocationFilter = "";
+  renderBoxes();
+  closeDetail();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function focusSearch() {
+  $("search").focus();
+  $("search").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function openModal() {
+  $("modal").classList.add("show");
+  $("boxName").focus();
+}
+
+function closeModal() {
+  $("modal").classList.remove("show");
+}
+
+$("modal").addEventListener("click", event => {
+  if (event.target === $("modal")) closeModal();
+});
+
+/* =====================================
+   CREATE BOX
+===================================== */
+
+async function createBox() {
+  const name = $("boxName").value.trim();
+  const location = $("boxLocation").value.trim();
+  const button = $("createButton");
+
+  if (!name) {
+    $("boxName").focus();
+    return toast("Give your box a name first.");
+  }
+
+  if (!currentSession) {
+    return toast("Your browser session is missing. Refresh.");
+  }
+
+  setLoading(button,true,"Create box →");
+
+  const {error} = await db
+    .from("boxed_boxes")
+    .insert({
+      name,
+      location,
+      owner_id:currentSession.user.id,
+      public_enabled:true
+    });
+
+  setLoading(button,false,"Create box →");
+
+  if (error) {
+    alert("Could not create box: " + error.message);
+    return;
+  }
+
+  $("boxName").value = "";
+  $("boxLocation").value = "";
+
+  closeModal();
+  toast("Your new box has been created.");
+
+  await loadBoxes();
+}
+
+/* =====================================
+   OPEN BOX
+===================================== */
+
+function openBox(id) {
+  activeBox = boxes.find(box => box.id === id);
+
+  if (!activeBox) return;
+
+  $("detail").classList.add("show");
+  $("detailTitle").textContent = activeBox.name;
+  $("detailLocation").textContent =
+    activeBox.location || "Location not set";
+
+  $("qrPreview").classList.remove("show");
+  $("printArea").style.display = "none";
+
+  renderItems();
+
+  $("detail").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+}
+
+function closeDetail() {
+  $("detail").classList.remove("show");
+  $("qrPreview").classList.remove("show");
+  activeBox = null;
+}
+
+async function editBoxLocation() {
+  if (!activeBox) return;
+
+  const currentLocation = activeBox.location || "";
+  const nextLocation = prompt(
+    `Where is “${activeBox.name}” stored?`,
+    currentLocation
+  );
+
+  if (nextLocation === null) return;
+  const location = nextLocation.trim();
+
+  const {error} = await db
+    .from("boxed_boxes")
+    .update({location})
+    .eq("id",activeBox.id);
+
+  if (error) {
+    alert("Could not update location: " + error.message);
+    return;
+  }
+
+  activeBox.location = location;
+  const boxIndex = boxes.findIndex(box => box.id === activeBox.id);
+  if (boxIndex !== -1) boxes[boxIndex].location = location;
+
+  $("detailLocation").textContent = location || "Location not set";
+  $("printLocation").textContent = location;
+  renderBoxes();
+  toast(location ? "Location updated." : "Location cleared.");
+}
+
+/* =====================================
+   ITEMS
+===================================== */
+
+function renderItems() {
+  if (!activeBox) return;
+
+  const boxItems = items.filter(item =>
+    item.box_id === activeBox.id
+  );
+
+  const container = $("items");
+
+  if (!boxItems.length) {
+    container.innerHTML = `
+      <div class="empty" style="padding:28px">
+        <strong>This box is empty.</strong>
+        Add your first item below.
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = boxItems.map(item => `
+    <div class="item-row">
+      <div>
+        <div class="item-name">${escapeHTML(item.name)}</div>
+        ${item.public_description
+          ? `<div class="item-description">${escapeHTML(item.public_description)}</div>`
+          : ""}
+      </div>
+
+      <button class="remove-button"
+        onclick="removeItem('${item.id}')">
+        Remove
+      </button>
+    </div>
+  `).join("");
+}
+
+async function addItem() {
+  const name = $("newItem").value.trim();
+
+  if (!name || !activeBox) return;
+
+  const {data:sessionData,error:sessionError} =
+    await db.auth.getSession();
+
+  if (sessionError || !sessionData.session) {
+    return toast("Refresh BOXED and try again.");
+  }
+
+  const {error} = await db
+    .from("boxed_items")
+    .insert({
+      box_id:activeBox.id,
+      owner_id:sessionData.session.user.id,
+      name,
+      is_public:true
+    });
+
+  if (error) {
+    alert("Could not add item: " + error.message);
+    return;
+  }
+
+  $("newItem").value = "";
+
+  await loadAllItems();
+  renderItems();
+  renderBoxes();
+
+  toast("Item added to your box.");
+}
+
+async function removeItem(id) {
+  if (!confirm("Remove this item from the box?")) return;
+
+  const {error} = await db
+    .from("boxed_items")
+    .delete()
+    .eq("id",id);
+
+  if (error) {
+    alert("Could not remove item: " + error.message);
+    return;
+  }
+
+  await loadAllItems();
+  renderItems();
+  renderBoxes();
+
+  toast("Item removed.");
+}
+
+/* =====================================
+   DELETE BOX
+===================================== */
+
+async function deleteBox() {
+  if (!activeBox) return;
+
+  if (!confirm(
+    "Delete this box and all of its items? This cannot be undone."
+  )) return;
+
+  const {error} = await db
+    .from("boxed_boxes")
+    .delete()
+    .eq("id",activeBox.id);
+
+  if (error) {
+    alert("Could not delete box: " + error.message);
+    return;
+  }
+
+  activeBox = null;
+  $("detail").classList.remove("show");
+
+  await loadBoxes();
+  toast("Box deleted.");
+}
+
+/* =====================================
+   QR CODE
+===================================== */
+
+function getBoxURL() {
+  if (!activeBox || !activeBox.share_token) return null;
+
+  const url = new URL(location.href);
+  url.search = "";
+  url.hash = "";
+  url.searchParams.set("box",activeBox.share_token);
+
+  return url.toString();
+}
+
+function showQR() {
+  if (!activeBox || !activeBox.share_token) {
+    return alert("This box is missing its QR token.");
+  }
+
+  if (typeof QRCode === "undefined") {
+    return alert("QR generator did not load. Refresh and try again.");
+  }
+
+  const url = getBoxURL();
+
+  $("printBoxName").textContent = activeBox.name;
+  $("printLocation").textContent = activeBox.location || "";
+
+  const qrContainer = $("printCode");
+  qrContainer.innerHTML = "";
+
+  try {
+    new QRCode(qrContainer,{
+      text:url,
+      width:300,
+      height:300,
+      colorDark:"#20231f",
+      colorLight:"#ffffff",
+      correctLevel:QRCode.CorrectLevel.H
+    });
+
+    $("qrPreview").classList.add("show");
+    $("printArea").style.display = "block";
+
+    $("qrPreview").scrollIntoView({
+      behavior:"smooth",
+      block:"center"
+    });
+
+  } catch(error) {
+    alert("QR generation failed: " + error.message);
+  }
+}
+
+function hideQR() {
+  $("qrPreview").classList.remove("show");
+}
+
+function printLabel() {
+  if (!activeBox) {
+    return alert("Open a box first.");
+  }
+
+  const qr = $("printCode").querySelector("canvas,img");
+
+  if (!qr) {
+    return alert("Generate the QR code first.");
+  }
+
+  window.print();
+}
+
+async function copyQRLink() {
+  const url = getBoxURL();
+
+  if (!url) return;
+
+  try {
+    await navigator.clipboard.writeText(url);
+    toast("QR link copied.");
+  } catch(error) {
+    prompt("Copy this link:",url);
+  }
+}
+
+/* =====================================
+   PUBLIC BOX PAGE
+===================================== */
+
+async function showPublicBox(token) {
+  $("app").style.display = "none";
+  $("publicPage").style.display = "block";
+
+  $("publicName").textContent = "Loading box...";
+  $("publicItems").textContent = "";
+
+  const {data,error} = await db.rpc(
+    "boxed_get_public_box",
+    {p_token:token}
+  );
+
+  if (error || !data) {
+    $("publicName").textContent = "Box not found";
+
+    $("publicItems").innerHTML = `
+      <div class="empty">
+        <strong>This box could not be opened.</strong>
+        The QR link may be invalid or the box may no longer be shared.
+      </div>
+    `;
+
+    if (error) console.error(error);
+    return;
+  }
+
+  $("publicName").textContent = data.name || "Storage box";
+  $("publicLocation").textContent = data.location || "";
+
+  const list = data.items || [];
+
+  $("publicItems").innerHTML = list.length
+    ? list.map(item => `
+        <div class="public-item">
+          <strong>${escapeHTML(item.name)}</strong>
+          ${item.description
+            ? `<p>${escapeHTML(item.description)}</p>`
+            : ""}
+        </div>
+      `).join("")
+    : `
+      <div class="empty">
+        <strong>No public items yet.</strong>
+        This box doesn't have any visible items.
+      </div>
+    `;
+}
+
+/* =====================================
+   RUN APP
+===================================== */
+
+start();
+</script>
+
+</body>
+</html>
